@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-kind="bike"><head><meta charset="utf-8"><meta name="description" content="Play Rainline, a one-run time trial from Crossings. Race the course or take over from the film camera."><title>Rainline · Crossings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230a1c20%22%2F%3E%3Cpath%20fill%3D%22%23ffd257%22%20d%3D%22M4%2023L14%207l5%208%203-4%207%2012H17l4-3-7-6%202%204-5%205z%22%2F%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101a1e"><style>
+*{box-sizing:border-box}html{--accent:#ff9863;--dim:#b3cbc8;--pad:clamp(18px,4.7vw,72px);color:white;font-family:Arial,Helvetica,sans-serif;background:#101a1e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}html[data-kind=bike]{--accent:#ffd34c}
+body{margin:0;overscroll-behavior:none;overflow:hidden}canvas,#poster,#menu,#play,#dead,#load{position:fixed;inset:0;width:100%;height:100%}
+canvas{display:block}#poster{object-fit:cover}button{background:none;color:inherit;font:inherit;cursor:pointer;border:none;touch-action:none;padding:0}
+[hidden]{display:none!important}.label,.group,button,.caps,#hud{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.label{color:var(--accent)}
+#menu,#load{background:linear-gradient(90deg,rgba(6,14,18,.85),rgba(4,8,12,.46) 32%,transparent 71%),linear-gradient(0deg,#060b1096,transparent 58%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--pad);overflow:auto}
+#load{pointer-events:none;justify-content:flex-end;z-index:6;background:linear-gradient(0deg,#061319ec,transparent 50%);padding-bottom:10vh}
+.route{display:flex;align-items:center;gap:14px;font-stretch:condensed;font-size:11px;letter-spacing:.21em;font-weight:700;text-transform:uppercase}
+.route:before{content:'';height:2px;background:var(--accent);width:35px}
+h1{font-size:clamp(58px,8.9vw,156px);letter-spacing:-.07em;margin:.2em 0;line-height:.91;font-style:italic;transform:scaleX(.87);transform-origin:left center;text-transform:uppercase;max-width:90vw;font-weight:1000}
+p{margin:0 0 1.65rem;max-width:370px;color:#f8f6f0;font-size:clamp(14px,1.08vw,20px);line-height:1.55;text-shadow:0 1px 5px #03161ac4}
+#controls{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:32px;max-width:480px}
+#controls span{font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+kbd{font:700 12px Arial;min-width:24px;padding:4px 5px;text-align:center;border-radius:4px;background:#0a19247a;border:1px solid #dfeceaa1;color:#fff4dc}
+.actions{display:flex;gap:10px}.actions button,#take{height:46px;padding:0 22px;background:#0b141a80;border:1px solid #fff9;border-radius:4px;letter-spacing:.12em;font-size:11px}
+.actions .main{color:#141b1d;background:var(--accent);border:1px solid var(--accent)}
+.actions button:hover,#take:hover,#buttons button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+#best{margin-top:22px;font-size:11px;letter-spacing:.16em;color:#e1eeec}
+#load .track{height:3px;background:#fff3;width:min(81vw,380px);margin-top:16px}
+#bar{display:block;width:4%;height:3px;background:var(--accent);transition:width .5s ease}
+#loading{margin-top:10px}
+#buttons{position:fixed;z-index:8;right:max(22px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
+#buttons button{background:#071d25a6;display:grid;place-items:center;width:39px;height:39px;border:1px solid #fff4;border-radius:50%}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#hud{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));padding:10px 14px 12px;border-radius:5px;background:#06151bd6;min-width:164px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px)}
+#time{font-size:20px;letter-spacing:-.035em;font-weight:650}#speed{font-size:11px;color:var(--accent);letter-spacing:.01em;margin-left:12px}
+#track{height:2px;background:#ffffff4d;margin-top:8px}#fill{height:100%;background:var(--accent);transform-origin:left}
+#cue,#take{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(8,21,24,.87);border-radius:4px;text-align:center;min-width:154px}
+#cue{padding:10px 18px;font-size:10px;letter-spacing:.1em;line-height:1.34;font-weight:bold;text-transform:uppercase}
+#cue b{display:block;color:var(--accent);font-size:14px;letter-spacing:.035em;margin-top:2px}
+#take:hover{transform:translateX(-50%);background:#08191e}#dead{display:flex;align-items:center;justify-content:flex-end;padding-bottom:10vh;flex-direction:column;background:linear-gradient(0deg,#101118a8,transparent 42%);pointer-events:none}
+#dead strong{letter-spacing:-.05em;text-transform:uppercase;font-size:clamp(27px,4vw,70px);font-style:italic;text-shadow:0 3px 14px #0008}
+#dead span{margin-top:7px;color:white}
+.touch,.mobile{display:none!important}
+#touch{position:absolute;inset:0;pointer-events:none}
+.pad{display:flex;position:absolute;bottom:max(22px,env(safe-area-inset-bottom));gap:7px}
+.pad.l{left:max(20px,env(safe-area-inset-left))}.pad.r{right:max(20px,env(safe-area-inset-right))}
+.pad button{display:grid;place-items:center;pointer-events:auto;background:#06151b81;border:1px solid #ffffff85;border-radius:50%;height:clamp(54px,8vw,82px);aspect-ratio:1;font-size:10px;letter-spacing:.03em}
+.pad button[data-key=space]{color:var(--accent);border-color:var(--accent)}.pad button.down{background:var(--accent);color:#07141a}
+#menu .stat{font-size:clamp(18px,2.1vw,33px);font-weight:bold;display:block;margin-bottom:15px}
+@media(any-pointer:coarse),(max-width:690px){.touch,.mobile{display:block!important}.deck{display:none!important}#touch[hidden]{display:none!important}#cue{bottom:calc(11vh + 77px)}.pad.r{align-items:flex-end}.pad.r button[data-key=space]{align-self:flex-start;position:absolute;right:5px;bottom:calc(100% + 10px)}#hud{min-width:125px}#time{font-size:16px}#speed{font-size:10px}.actions button{height:43px;padding:0 14px}.pad.r button[data-key=up]{margin-bottom:10px}}
+@media(max-width:610px){#menu{justify-content:flex-end;padding-bottom:8vh;background:linear-gradient(0deg,#08121af5 0%,#09182088 40%,transparent 76%)}h1{font-size:clamp(46px,15vw,80px)}p{max-width:94vw;margin-bottom:17px;font-size:14px}#controls{margin-bottom:18px}#cue{bottom:25vh}.route{font-size:9px}#buttons{right:14px}#hud{left:14px}#buttons button{width:34px;height:34px}#take{bottom:55px}.pad.l{left:10px}.pad.r{right:10px}}
+@media(max-height:520px){#menu{padding:12px var(--pad)}.route{font-size:10px}h1{font-size:clamp(35px,12vh,60px);margin:10px 0}#best{margin-top:10px}p{font-size:13px;max-width:338px;margin-bottom:12px}#controls{margin-bottom:12px}#controls span{font-size:11px}.actions button{height:37px}.pad button{height:58px}#cue{bottom:18px;min-width:128px;padding:7px 12px}#cue b{font-size:12px}#hud{top:12px;left:15px}#buttons{top:12px}}
+@media(min-width:940px) and (pointer:fine){#cue{left:max(22px,env(safe-area-inset-left));bottom:22px;transform:none;text-align:left}} @media(max-width:480px){#cue{bottom:auto;top:75px}}#load{overflow:hidden}@media(pointer:coarse){.takeKey{display:none}}#take{bottom:max(18px,env(safe-area-inset-bottom));height:38px}#take .takeKey{color:#ffdc65} #practice{color:#ffdc65;font-size:9px;margin-bottom:3px}</style></head>
+<body><canvas aria-label="Rainline"></canvas><img id="poster" alt="" src="/assets/poster.jpg">
+<div id="load"><div class="route">Rainline</div><div class="track"><span id="bar"></span></div><div class="label" id="loading">Preparing your run</div></div>
+<div id="play" hidden><div id="hud"><div id="practice" hidden>Practice</div><span id="time">00.000</span><span id="speed">0 KM/H</span><div id="track"><div id="fill"></div></div></div>
+<div id="cue" hidden></div><button id="take" hidden><span class="takeKey">T · </span>Take control</button>
+<div id="touch" class="touch"><div class="pad l"><button data-key="left" aria-label="Left"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><button data-key="right" aria-label="Right"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button></div><div class="pad r"><button data-key="down"></button><button data-key="up"></button><button data-key="space"></button></div></div></div>
+<div id="dead" hidden><strong id="why"></strong><span class="label" id="retry"></span></div>
+<div id="menu" hidden><div class="route" id="label"></div><h1 id="title"></h1><p id="detail"></p><div id="controls"></div>
+<div class="actions"><button id="go" class="main"></button><button id="watch"></button></div><div class="caps" id="best"></div></div>
+<div id="buttons" hidden><button id="sound" aria-label="Mute"><svg viewBox="0 0 20 20"><path d="M2 7h3l5-4v14l-5-4H2Z"/><path id="speaking" d="M13 7q3 3 0 6M16 4q5 6 0 12"/></svg></button>
+<button id="retryNow" aria-label="Restart" title="Restart (R)"><svg viewBox="0 0 20 20"><path d="M5 6a7 7 0 1 1-1 7M5 2v5h5"/></svg></button>
+<button id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke-width="3"/></svg></button></div>
+<script>
+window.progress = (s, n) => {
+  document.querySelector('#loading').textContent = s;
+  document.querySelector('#bar').style.width = n + '%';
+};
+window.failed = (e) => {
+  window.err = String(e.stack || e);
+  console.error(window.err);
+  document.querySelector('#load').hidden = false;
+  window.progress('Could not start. Enable hardware acceleration and reopen in a current browser.', 100);
+};
+</script>
+<script type="module" src="/src/main.js"></script>
+</body></html>

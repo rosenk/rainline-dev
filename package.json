@@ -1,0 +1,17 @@
+{
+  "name": "rainline-dev",
+  "private": true,
+  "type": "module",
+  "description": "Unpacked modular Vite + Three.js development checkout of Rainline (JasonMichalas/rainline@ea22f77).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
