@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "three": "0.170.0"
+    "three": "github:rosenk/three.js#r170-shadow-depth-map-fix"
   },
   "devDependencies": {
     "vite": "^6.0.0"
